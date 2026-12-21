@@ -1,0 +1,24 @@
+# The gates of pack spec-driven (ADR 16, section 3), the whole job: a repository's stub uses this action and nothing
+# else, so the one ref in its `uses:` pins all of it (this file, check.ts, the Node version). Kept here, and published to
+# the public brainchimps/factory-public as actions/<pack> (publish-public.yml), from where products run it. Nothing goes
+# to Factory. Its one input is the product's own read-only GitHub secret, optional.
+name: spec-driven gates
+description: Checks the specs, the open changes, the open-questions register, test links and the pull request's spec line.
+inputs:
+  read-token:
+    description: The repository's SPEC_READ_TOKEN, read-only for the product's repositories, to check what lies in another of them. Optional.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    - shell: bash
+      env:
+        SPEC_READ_TOKEN: ${{ inputs.read-token }}
+      run: node "$GITHUB_ACTION_PATH/check.ts"
